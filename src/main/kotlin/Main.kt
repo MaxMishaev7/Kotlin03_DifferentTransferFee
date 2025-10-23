@@ -87,13 +87,13 @@ fun cardFee(amount: Int, previousTransferSum: Int = 0, cardType: String = "MИР
     // возможные варианты карт: Mastercard, Visa. По умолчанию - МИР
     val monthTransferSum = 600_000
     val dayTransferSum = 150_000
-    val feeVisaPercent: Float = 0.75f // комиссионный процент 0.75% для карт Visa
-    val feeMastercardPercent: Float = 0.6f // комиссионный процент 0.6% для карт Mastercard
+    val feeVisaPercent = 0.75f // комиссионный процент 0.75% для карт Visa
+    val feeMastercardPercent = 0.6f // комиссионный процент 0.6% для карт Mastercard
     val feeThresholdMaster = 75_000 // порог, после которого начинается комиссия для Mastercard
-    val minVisaFee: Float = 35f // минимальная комиссия за перевод для карт Visa
+    val minVisaFee = 35f // минимальная комиссия за перевод для карт Visa
     val feeVisa: Float = (amount * feeVisaPercent) / 100f// рассчёт суммы комиссии для Visa
+    var transferFee = 0.0f
 
-    var transferFee: Float = 0.0f
     if (!(previousTransferSum + amount > monthTransferSum)) {
         if (!(previousTransferSum + amount > dayTransferSum)) {
             when (cardType) {
