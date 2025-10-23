@@ -59,41 +59,60 @@ fun main() {
      * при этом минимальная комиссия составит 35 рублей.
      *
      */
-    val amount: Int = 150_000
-    val previousTransfers = 0
-    val cardType = "Mastercard"
-    val fee = cardFee(amount, previousTransfers, cardType)
-    println("Комиссия по карте $cardType с суммы $amount руб., учитывая предыдущие переводы в $previousTransfers руб., составит ${fee.roundToInt()} руб.")
+    var amount: Int = 150_000
+    var previousTransfers = 0
+    var cardType = "Mastercard"
+    var fee = cardFee(amount, previousTransfers, cardType)
+    println("\nКомиссия по карте $cardType с суммы $amount руб., учитывая предыдущие переводы в $previousTransfers руб., составит ${fee.roundToInt()} руб.")
+
+
+    amount = 60_000
+    previousTransfers = 20_000
+    fee = cardFee(amount, previousTransfers, cardType)
+    if (fee >= 0) {
+        println("\nКомиссия по карте $cardType с суммы $amount руб., учитывая предыдущие переводы в $previousTransfers руб., составит ${fee.roundToInt()} руб.")
+    } else {
+        println("Ошибка")
+    }
+
+
     val feeError = cardFee(amount = 1_500_000)
     print("Ошибка. Функция вернула: $feeError")
 
 }
 
-fun cardFee(amount: Int, previousTransfers: Int = 0, cardType: String = "MИР"): Float {
+fun cardFee(amount: Int, previousTransferSum: Int = 0, cardType: String = "MИР"): Float {
     // Теперь сумма комиссии будет зависеть ещё и от типа карты,
     // с которой мы переводим средства.
     // возможные варианты карт: Mastercard, Visa. По умолчанию - МИР
-
+    val monthTransferSum = 600_000
+    val dayTransferSum = 150_000
     val feeVisaPercent: Float = 0.75f // комиссионный процент 0.75% для карт Visa
     val feeMastercardPercent: Float = 0.6f // комиссионный процент 0.6% для карт Mastercard
-    val cardType: String = "Mastercard"
-    val previousTransferSum = 0
     val feeThresholdMaster = 75_000 // порог, после которого начинается комиссия для Mastercard
-    val minVisaFee: Float = 35f // минимальная комиссия за перевод
+    val minVisaFee: Float = 35f // минимальная комиссия за перевод для карт Visa
     val feeVisa: Float = (amount * feeVisaPercent) / 100f// рассчёт суммы комиссии для Visa
-    val feeMaster: Float = ((previousTransferSum + amount - 75_000) * feeMastercardPercent) / 100 + 20
 
     var transferFee: Float = 0.0f
-    if (!(previousTransferSum + amount > 150_000 || previousTransferSum + amount > 600_000)) {
-        when (cardType) {
-            "МИР" ->  transferFee = 0.0f  // нет комиссии
-            "Visa" -> transferFee = if (feeVisa > minVisaFee) feeVisa else minVisaFee
-            "Mastercard" -> transferFee = if (previousTransferSum + amount < feeThresholdMaster) 0.0f else feeMaster
+    if (!(previousTransferSum + amount > monthTransferSum)) {
+        if (!(previousTransferSum + amount > dayTransferSum)) {
+            when (cardType) {
+                "МИР" ->  transferFee = 0.0f  // нет комиссии
+                "Visa" -> transferFee = if (feeVisa > minVisaFee) feeVisa else minVisaFee
+                "Mastercard" -> when {
+                    (previousTransferSum + amount < feeThresholdMaster) -> transferFee = 0.0f // нет комиссии
+                    (previousTransferSum + amount > feeThresholdMaster) -> transferFee = (((previousTransferSum + amount) - feeThresholdMaster) * feeMastercardPercent) / 100 + 20
+                    (previousTransferSum > feeThresholdMaster) -> transferFee = (amount * feeMastercardPercent) / 100 + 20
+                }
+            }
+        } else {
+            println("\nВы превысили дневную сумму переводов в $dayTransferSum руб. Комиссия не рассчитана")
+            return -1.0f
         }
         //println("Комиссия с суммы $amount руб., учитывая предыдущие переводы в $previousTransferSum руб. составит ${transferFee.roundToInt()}")
         return transferFee
     } else {
-        println("\nВы превысили дневную или месячную сумму переводов. Комиссия не рассчитана.")
+        println("\nВы превысили месячную сумму переводов в $monthTransferSum руб. Комиссия не рассчитана.")
     }
     return -1.0f // в случае превышения лимитов выводим отрицательную комиссию. Это будет указанием об ошибке
 }
