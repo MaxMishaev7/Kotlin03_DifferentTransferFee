@@ -63,6 +63,7 @@ fun main() {
     var previousTransfers = 0
     var cardType = "Mastercard"
     var fee = cardFee(amount, previousTransfers, cardType)
+    //println(fee)
     println("\nКомиссия по карте $cardType с суммы $amount руб., учитывая предыдущие переводы в $previousTransfers руб., составит ${fee.roundToInt()} руб.")
 
 
@@ -100,9 +101,9 @@ fun cardFee(amount: Int, previousTransferSum: Int = 0, cardType: String = "MИР
                 "МИР" ->  transferFee = 0.0f  // нет комиссии
                 "Visa" -> transferFee = if (feeVisa > minVisaFee) feeVisa else minVisaFee
                 "Mastercard" -> when {
-                    (previousTransferSum + amount < feeThresholdMaster) -> transferFee = 0.0f // нет комиссии
+                    (previousTransferSum + amount <= feeThresholdMaster) -> transferFee = 0.0f // нет комиссии
                     (previousTransferSum + amount > feeThresholdMaster) -> transferFee = (((previousTransferSum + amount) - feeThresholdMaster) * feeMastercardPercent) / 100 + 20
-                    (previousTransferSum > feeThresholdMaster) -> transferFee = (amount * feeMastercardPercent) / 100 + 20
+                    (previousTransferSum > feeThresholdMaster && amount > 0) -> transferFee = (amount * feeMastercardPercent) / 100 + 20
                 }
             }
         } else {
